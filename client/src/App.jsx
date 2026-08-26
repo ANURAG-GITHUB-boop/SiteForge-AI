@@ -1,6 +1,6 @@
 import { Home, Layout } from 'lucide-react'
 import React from 'react'
-import { Routes,Route } from 'react-router-dom'
+import { Routes,Route,Navigate } from 'react-router-dom'
 import AuthPage from './pages/AuthPage'
 import { AuthLayout, GuestLayout } from './pages/Layout'
 import HomePage from './pages/HomePage'
@@ -22,6 +22,9 @@ const App = () => {
         <Route path='/Builder/:id' element = {<BuilderPage />} />
         <Route path='/preview/:id' element = {<PreviewPage />} />
       </Route>
+
+      {/* catch alll*/}
+      <Route path='*' element = {<Navigate to="/" replace />} />
 
     </Routes>
     
