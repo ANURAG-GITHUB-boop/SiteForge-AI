@@ -6,9 +6,12 @@ import { AuthLayout, GuestLayout } from './pages/Layout'
 import HomePage from './pages/HomePage'
 import BuilderPage from './pages/BuilderPage'
 import PreviewPage from './pages/PreviewPage'
+import { Toaster } from 'react-hot-toast'
 
 const App = () => {
   return (
+    <>
+    <Toaster />
     <Routes>
       {/* Login routing*/}
       <Route element = {<GuestLayout />}>
@@ -19,7 +22,7 @@ const App = () => {
       {/* AuthLayout,protected routes */}
        <Route element = {<AuthLayout />}>
         <Route path='/' element = {<HomePage />} />
-        <Route path='/Builder/:id' element = {<BuilderPage />} />
+        <Route path='/builder/:id' element = {<BuilderPage />} />
         <Route path='/preview/:id' element = {<PreviewPage />} />
       </Route>
 
@@ -27,6 +30,8 @@ const App = () => {
       <Route path='*' element = {<Navigate to="/" replace />} />
 
     </Routes>
+    </>
+    
     
 
   )
