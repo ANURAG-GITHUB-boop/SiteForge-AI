@@ -25,7 +25,7 @@ export function AppContextProvider({children}){
     const checkSession = useCallback(async () => {
         try {
             const { data } = await api.get("/api/auth/me");
-            //setUser(data.user);
+            setUser(data.user);
         } catch (error) {
             setUser(null);
         } finally {
@@ -221,7 +221,7 @@ export function AppContextProvider({children}){
     },1000), [],)
     useEffect(()=>{
         return()=>{
-            debouncedSave.cancel();
+            debouncedSave.flush();
         }
     }, [debouncedSave])
     const updateProjectFiles = useCallback(async(params) =>{
@@ -233,7 +233,7 @@ export function AppContextProvider({children}){
 
          
     return (
-        <AppContext.Provider value = {{user,loadingUser, login, register,projects,loadingProjects,activeProject,loadingActiveProject,chatLoading,generatingProject,activeFile,showCode,setActiveFile,setShowCode,loadProjects,loadProject,handleGenerate,handleDelete, logout,updateProjectFiles}}>
+        <AppContext.Provider value = {{user,loadingUser, login, register,projects,loadingProjects,activeProject,loadingActiveProject,chatLoading,generatingProject,activeFile,showCode,setActiveFile,setShowCode,loadProjects,loadProject,handleGenerate,handleDelete, logout,updateProjectFiles, handleChat}}>
            {children}
         </AppContext.Provider> 
     )
