@@ -3,7 +3,7 @@ import { createProject, deleteProject, getProject, getPublicProject, listProject
 import { authMiddleware } from "../middleware/authMiddleware.js";
 const projectRouter = Router();
 //public route
-projectRouter.get("public/:id", getPublicProject)
+projectRouter.get("/public/:id", getPublicProject)
 //protect all following routes 
 projectRouter.use(authMiddleware)
 

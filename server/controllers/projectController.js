@@ -1,6 +1,6 @@
-import { Project } from "../models/Project";
+import { Project } from "../models/Project.js";
 import crypto from "crypto";
-import { generateProject } from "../services/ai";
+import { generateProject } from "../services/ai.js";
 import path from "path";
 
 // POST /api/projects
@@ -27,7 +27,7 @@ export async function createProject(req, res){
         name: "Planning project...",
         description: prompt,
         files:{},
-        messsages:[
+        messages:[
             {role: "user", content:prompt},
             { role: "assistant", content: 'Planning project structure...'},
 
@@ -68,6 +68,12 @@ export async function createProject(req, res){
 async function runBackgroundGeneration(projectId, prompt){
     try {
         console.log(`[Background AI] Starting generation for project ${projectId}`);
+        const project = await Project.findById(projectId);
+        if (!project) {
+            throw new Error("Project not found");
+        }
+
+
         const result = await generateProject(prompt, {
             onPlan: async(plan)=>{
                 console.log(`[Background AI] plan created for project ${projectId}.planned ${plan.files.length} files.`);
@@ -95,7 +101,7 @@ async function runBackgroundGeneration(projectId, prompt){
             },
             onFileComplete: async (path,code)=>{
                 
-                console.log(`[Background AI] finished file ${path} for project ${projectid}`);
+                console.log(`[Background AI] finished file ${path} for project ${projectId}`);
                 if(project){
                     project.files = project.files || {};
                     project.files[path] = {content:code, hash: hashContent(code)};
@@ -109,12 +115,10 @@ async function runBackgroundGeneration(projectId, prompt){
                     project.markModified("files");
                     await project.save();
                 }
-
-
             }
         })
         console.log(`[Background AI] Successfully generated project ${projectId}`);
-        const project = await Project.findById(projectId);
+        
         if(project){
             project.status = "completed";
             project.version = 1;
@@ -127,8 +131,7 @@ async function runBackgroundGeneration(projectId, prompt){
                 timestamp: new Date(),
             })
             await project.save();
-        }
-        
+        }       
     } catch (err) {
         console.error(`[Background AI] fatal generation error for project ${projectId}:`, err);
         await Project.findByIdAndUpdate(projectId,{
@@ -139,17 +142,12 @@ async function runBackgroundGeneration(projectId, prompt){
                     role: "assistant",
                     content: ` Generation failed: ${err.message}`,
                     timestamp: new Date(),
-                    
+
                 }
             }
         })
-
         
     }
-   
-
-    
-
 }
 
 // GET /api/projects
@@ -257,10 +255,7 @@ export async function  updateProjectsFiles(req,res){
     await project.save();
     const filesObj = {};
     for(const [path, content] of Object.entries(project.files)){
-        if(typeof content === "string"){
-            filesObj[path] = entry.content;
-
-        }
+       filesObj[path] = entry.content;
     }
     res.json({
         _id:project._id,
